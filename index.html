@@ -23,6 +23,7 @@ function setupAudioMix(){
  musicGain=audioContext.createGain();
  musicGain.gain.value=themeVolume;
  musicSource.connect(musicGain).connect(audioContext.destination);
+ audioContext.addEventListener('statechange',keepThemeRunning);
  return audioContext;
 }
 function rampMusic(target,duration=900){
