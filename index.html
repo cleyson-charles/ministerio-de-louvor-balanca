@@ -11,8 +11,49 @@
 <script>
 (()=> {
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage'),counter=document.getElementById('counter'),position=document.getElementById('position'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
-const thanksVideo=document.getElementById('thanksVideo'),musicBaseVolume=music.volume;
-if(thanksVideo){const lowerMusic=()=>{music.volume=musicBaseVolume*0.18};const restoreMusic=()=>{music.volume=musicBaseVolume};thanksVideo.addEventListener('play',lowerMusic);thanksVideo.addEventListener('pause',restoreMusic);thanksVideo.addEventListener('ended',restoreMusic);}
+const thanksVideo=document.getElementById('thanksVideo');
+const themeVolume=.68;
+let audioContext=null,musicSource=null,musicGain=null,musicShouldRun=false,speechAudioActive=false;
+function setupAudioMix(){
+ if(audioContext)return audioContext;
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return null;
+ audioContext=new AudioCtx();
+ musicSource=audioContext.createMediaElementSource(music);
+ musicGain=audioContext.createGain();
+ musicGain.gain.value=themeVolume;
+ musicSource.connect(musicGain).connect(audioContext.destination);
+ return audioContext;
+}
+function rampMusic(target,duration=900){
+ if(!musicGain){music.volume=target;return}
+ if(audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ const now=audioContext.currentTime;
+ musicGain.gain.cancelScheduledValues(now);
+ musicGain.gain.setValueAtTime(musicGain.gain.value,now);
+ musicGain.gain.linearRampToValueAtTime(target,now+duration/1000);
+}
+function keepThemeRunning(){
+ if(!musicShouldRun)return;
+ if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});
+ if(music.paused)music.play().catch(()=>{});
+}
+function restoreTheme(){speechAudioActive=false;rampMusic(themeVolume,2800)}
+if(thanksVideo){
+ thanksVideo.addEventListener('play',()=>{
+  musicShouldRun=true;
+  speechAudioActive=true;
+  const ctx=setupAudioMix();
+  if(ctx&&ctx.state==='suspended')ctx.resume().catch(()=>{});
+  rampMusic(.012,1200);
+  keepThemeRunning();
+ });
+ thanksVideo.addEventListener('playing',keepThemeRunning);
+ thanksVideo.addEventListener('pause',()=>{if(!thanksVideo.ended)restoreTheme()});
+ thanksVideo.addEventListener('ended',restoreTheme);
+ music.addEventListener('pause',()=>{if(musicShouldRun&&!music.ended)setTimeout(keepThemeRunning,120)});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepThemeRunning()});
+}
 const items=[
 {type:'video',src:'assets/1c441fce-2e25-4da8-a980-1b1aa764d827.mov',label:'Um momento do nosso ministério'},
 {type:'video',src:'assets/2acabfd7-75ff-4c00-83f4-87391f110e59.mov',label:'Nossa caminhada de louvor'},
@@ -41,10 +82,10 @@ function show(i){stopCurrent();index=(i+items.length)%items.length;const item=it
 let el;if(item.type==='video'){el=document.createElement('video');el.src=item.src;el.muted=true;el.defaultMuted=true;el.volume=0;el.playsInline=true;el.setAttribute('playsinline','');el.setAttribute('webkit-playsinline','');el.preload='auto';el.autoplay=true;el.addEventListener('ended',()=>{if(!paused)show(index+1)});el.addEventListener('timeupdate',()=>{if(el.duration)updateProgress(el.currentTime/el.duration*100)});el.addEventListener('error',()=>{counter.textContent=item.label+' — não foi possível carregar';setTimeout(()=>{if(!paused)show(index+1)},1800)});current=el;stage.replaceChildren(el);requestAnimationFrame(()=>el.classList.add('visible'));const play=el.play();if(play&&play.catch)play.catch(()=>{counter.textContent='Toque em Próximo momento para continuar';});}
 else{el=document.createElement('img');el.src=item.src;el.alt=item.label;current=el;stage.replaceChildren(el);requestAnimationFrame(()=>el.classList.add('visible'));let start=Date.now();let tick=()=>{if(paused)return;let pct=(Date.now()-start)/(item.duration||4800);updateProgress(pct*100);if(pct>=1){show(index+1)}else timer=setTimeout(tick,100)};timer=setTimeout(tick,100)}
 }
-document.getElementById('start').addEventListener('click',async()=>{if(started)return;started=true;gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);try{await music.play()}catch(e){}show(0)});
+document.getElementById('start').addEventListener('click',async()=>{if(started)return;started=true;gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);musicShouldRun=true;setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});music.volume=1;if(musicGain)musicGain.gain.value=0;try{await music.play()}catch(e){}rampMusic(themeVolume,6500);show(0)});
 toggle.addEventListener('click',()=>{paused=!paused;if(current&&current.tagName==='VIDEO'){if(paused)current.pause();else current.play().catch(()=>{})}else if(paused){if(timer){clearTimeout(timer);timer=null}}else if(current){show(index)}toggle.textContent=paused?'Continuar':'Pausar';});
 next.addEventListener('click',()=>{paused=false;toggle.textContent='Pausar';show(index+1)});
-document.getElementById('finish').addEventListener('click',()=>{paused=true;stopCurrent();music.pause();music.currentTime=0;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})});
-document.getElementById('restart').addEventListener('click',()=>{paused=false;stopCurrent();music.pause();music.currentTime=0;started=false;journey.hidden=true;gate.hidden=false;toggle.textContent='Pausar';window.scrollTo(0,0)});
+document.getElementById('finish').addEventListener('click',()=>{musicShouldRun=false;paused=true;stopCurrent();music.pause();music.currentTime=0;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})});
+document.getElementById('restart').addEventListener('click',()=>{musicShouldRun=false;paused=false;stopCurrent();music.pause();music.currentTime=0;started=false;journey.hidden=true;gate.hidden=false;toggle.textContent='Pausar';window.scrollTo(0,0)});
 })();
 </script></body></html>
