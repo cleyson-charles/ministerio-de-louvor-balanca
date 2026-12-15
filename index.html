@@ -20,7 +20,16 @@ const items=[
 {type:'video',src:'assets/7f83ec19-e7e4-4ebd-b590-aa79d7dfe2f8.mov',label:'Servindo juntos através da música'},
 {type:'image',src:'assets/c1a8e317-2fd6-4f8c-8c6b-43749c846983.jpeg',label:'Nossa família musical',duration:4800},
 {type:'video',src:'assets/f50afd4b-818c-4eda-a4a2-593fcfa68d06.mov',label:'Um momento especial'},
-{type:'video',src:'assets/f6163719-031f-499c-b5ba-2be16c9d1976.mov',label:'Nossa jornada continua'}
+{type:'video',src:'assets/f6163719-031f-499c-b5ba-2be16c9d1976.mov',label:'Nossa jornada continua'},
+{type:'image',src:'assets/0b33788e-9a69-485c-a51a-52463f79d4bf.jpeg',label:'Mais uma lembrança da nossa caminhada',duration:4800},
+{type:'image',src:'assets/321f943a-d798-43a5-8a50-417e3f78c925.jpeg',label:'Um registro especial do ministério',duration:4800},
+{type:'video',src:'assets/41bf6c57-f1ec-49f4-9856-155df4298e7e.mov',label:'Mais um momento de louvor'},
+{type:'video',src:'assets/88e391ff-1e57-491c-8fa9-7c1bd3a7f3e9.mov',label:'Compartilhando nossa caminhada'},
+{type:'video',src:'assets/9a0f1c6c-03db-4fba-8390-8707b16a1410.mov',label:'Um momento entre irmãos'},
+{type:'image',src:'assets/b8f480e0-b253-4e47-a927-11569721b123.jpeg',label:'Nossa família de louvor',duration:4800},
+{type:'video',src:'assets/a724445d-e580-4635-a390-f3c741a647a6.mov',label:'Servindo juntos'},
+{type:'video',src:'assets/aa801546-bf2c-482a-b482-5999be4d1cb4.mov',label:'Mais um capítulo dessa história'},
+{type:'image',src:'assets/cb7ac62a-97c8-4cb8-871e-c997d5c50d18.jpeg',label:'Uma lembrança para guardar',duration:4800}
 ];
 let index=-1,current=null,timer=null,paused=false,started=false,startedAt=0,elapsed=0;
 function stopCurrent(){if(timer){clearTimeout(timer);timer=null}if(current&&current.tagName==='VIDEO'){current.pause();current.removeAttribute('src');current.load()}current=null}
