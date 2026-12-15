@@ -87,8 +87,7 @@ else{el=document.createElement('img');el.src=item.src;el.alt=item.label;current=
 document.getElementById('start').addEventListener('click',async()=>{if(started)return;started=true;gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);musicShouldRun=true;setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});music.volume=1;if(musicGain)musicGain.gain.value=0;try{await music.play()}catch(e){}rampMusic(themeVolume,6500);show(0)});
 toggle.addEventListener('click',()=>{paused=!paused;if(current&&current.tagName==='VIDEO'){if(paused)current.pause();else current.play().catch(()=>{})}else if(paused){if(timer){clearTimeout(timer);timer=null}}else if(current){show(index)}toggle.textContent=paused?'Continuar':'Pausar';});
 next.addEventListener('click',()=>{paused=false;toggle.textContent='Pausar';show(index+1)});
-function finishJourney(){musicShouldRun=false;paused=true;if(thanksVideo)thanksVideo.pause();stopCurrent();music.pause();music.currentTime=0;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
-document.getElementById('finish').addEventListener('click',finishJourney);
+document.getElementById('finish').addEventListener('click',()=>{musicShouldRun=false;paused=true;stopCurrent();music.pause();music.currentTime=0;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})});
 document.getElementById('restart').addEventListener('click',()=>{musicShouldRun=false;paused=false;stopCurrent();music.pause();music.currentTime=0;started=false;journey.hidden=true;gate.hidden=false;toggle.textContent='Pausar';window.scrollTo(0,0)});
 })();
 </script></body></html>
