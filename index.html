@@ -92,7 +92,7 @@ next.addEventListener('click',()=>{paused=false;toggle.textContent='Pausar';show
 function finishJourney(){musicShouldRun=false;paused=true;if(thanksVideo)thanksVideo.pause();quickControls.hidden=true;stopCurrent();music.pause();music.currentTime=0;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
 document.getElementById('finish').addEventListener('click',finishJourney);
 document.getElementById('quickFinish').addEventListener('click',finishJourney);
-quickMusic.addEventListener('click',()=>{if(music.paused){musicShouldRun=true;music.play().catch(()=>{});rampMusic(thanksVideo&&!thanksVideo.ended?.012:themeVolume,700);quickMusic.textContent='Pausar música'}else{musicShouldRun=false;music.pause();quickMusic.textContent='Retomar música'}});
+quickMusic.addEventListener('click',()=>{if(music.paused){musicShouldRun=true;music.play().catch(()=>{});rampMusic((thanksVideo&&!thanksVideo.ended)?0.012:themeVolume,700);quickMusic.textContent='Pausar música'}else{musicShouldRun=false;music.pause();quickMusic.textContent='Retomar música'}});
 document.getElementById('restart').addEventListener('click',()=>{quickControls.hidden=true;musicShouldRun=false;paused=false;stopCurrent();music.pause();music.currentTime=0;started=false;journey.hidden=true;gate.hidden=false;toggle.textContent='Pausar';window.scrollTo(0,0)});
 })();
 </script></body></html>
