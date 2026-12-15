@@ -12,7 +12,6 @@
 (()=> {
 const gate=document.getElementById('gate'),journey=document.getElementById('journey'),music=document.getElementById('music'),stage=document.getElementById('stage'),counter=document.getElementById('counter'),position=document.getElementById('position'),bar=document.getElementById('bar'),toggle=document.getElementById('toggle'),next=document.getElementById('next');
 const thanksVideo=document.getElementById('thanksVideo');
-const quickControls=document.getElementById('videoQuickControls'),quickMusic=document.getElementById('quickMusic');
 if(thanksVideo){thanksVideo.playsInline=true;thanksVideo.setAttribute('playsinline','');thanksVideo.setAttribute('webkit-playsinline','true');thanksVideo.disablePictureInPicture=true;thanksVideo.disableRemotePlayback=true;}
 const themeVolume=.68;
 let audioContext=null,musicSource=null,musicGain=null,musicShouldRun=false,speechAudioActive=false;
@@ -44,7 +43,6 @@ function keepThemeRunning(){
 function restoreTheme(){speechAudioActive=false;rampMusic(themeVolume,2800)}
 if(thanksVideo){
  thanksVideo.addEventListener('play',()=>{
-  quickControls.hidden=false;
   musicShouldRun=true;
   speechAudioActive=true;
   const ctx=setupAudioMix();
@@ -54,7 +52,7 @@ if(thanksVideo){
  });
  thanksVideo.addEventListener('playing',keepThemeRunning);
  thanksVideo.addEventListener('pause',()=>{if(!thanksVideo.ended){speechAudioActive=true;rampMusic(.012,500);keepThemeRunning()}});
- thanksVideo.addEventListener('ended',()=>{restoreTheme();quickControls.hidden=true;});
+ thanksVideo.addEventListener('ended',restoreTheme);
  music.addEventListener('pause',()=>{if(musicShouldRun&&!music.ended)setTimeout(keepThemeRunning,120)});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepThemeRunning()});
 }
@@ -89,10 +87,8 @@ else{el=document.createElement('img');el.src=item.src;el.alt=item.label;current=
 document.getElementById('start').addEventListener('click',async()=>{if(started)return;started=true;gate.hidden=true;journey.hidden=false;window.scrollTo(0,0);musicShouldRun=true;setupAudioMix();if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});music.volume=1;if(musicGain)musicGain.gain.value=0;try{await music.play()}catch(e){}rampMusic(themeVolume,6500);show(0)});
 toggle.addEventListener('click',()=>{paused=!paused;if(current&&current.tagName==='VIDEO'){if(paused)current.pause();else current.play().catch(()=>{})}else if(paused){if(timer){clearTimeout(timer);timer=null}}else if(current){show(index)}toggle.textContent=paused?'Continuar':'Pausar';});
 next.addEventListener('click',()=>{paused=false;toggle.textContent='Pausar';show(index+1)});
-function finishJourney(){musicShouldRun=false;paused=true;if(thanksVideo)thanksVideo.pause();quickControls.hidden=true;stopCurrent();music.pause();music.currentTime=0;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
+function finishJourney(){musicShouldRun=false;paused=true;if(thanksVideo)thanksVideo.pause();stopCurrent();music.pause();music.currentTime=0;window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'})}
 document.getElementById('finish').addEventListener('click',finishJourney);
-document.getElementById('quickFinish').addEventListener('click',finishJourney);
-quickMusic.addEventListener('click',()=>{if(music.paused){musicShouldRun=true;music.play().catch(()=>{});rampMusic((thanksVideo&&!thanksVideo.ended)?0.012:themeVolume,700);quickMusic.textContent='Pausar música'}else{musicShouldRun=false;music.pause();quickMusic.textContent='Retomar música'}});
-document.getElementById('restart').addEventListener('click',()=>{quickControls.hidden=true;musicShouldRun=false;paused=false;stopCurrent();music.pause();music.currentTime=0;started=false;journey.hidden=true;gate.hidden=false;toggle.textContent='Pausar';window.scrollTo(0,0)});
+document.getElementById('restart').addEventListener('click',()=>{musicShouldRun=false;paused=false;stopCurrent();music.pause();music.currentTime=0;started=false;journey.hidden=true;gate.hidden=false;toggle.textContent='Pausar';window.scrollTo(0,0)});
 })();
 </script></body></html>
